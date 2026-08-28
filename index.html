@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eFootball & FC 26 - Ultimate Edition</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: radial-gradient(circle, #0b1120 0%, #030712 100%);
+            color: #fff;
+            text-align: center;
+            padding: 10px;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .main-container {
+            background: rgba(15, 23, 42, 0.98);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+            max-width: 500px;
+            width: 100%;
+            border: 2px solid #38bdf8;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* أعلى اليمين (البريد والإعدادات) */
+        .top-right-menu {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: #1e293b;
+            border: 1px solid #475569;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        h1 {
+            font-size: 1.8em;
+            margin-top: 10px;
+            margin-bottom: 5px;
+            background: linear-gradient(to right, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .section-view { display: none; }
+
+        .menu-btn {
+            background: linear-gradient(45deg, #0284c7, #2563eb);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            text-transform: uppercase;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .menu-btn:active { transform: scale(0.98); }
+        .secondary-btn { background: #334155; border: 1px solid #64748b; }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            border: 1px solid #475569;
+        }
+
+        /* نظام الاحتفال السينمائي للاعبين القويين */
+        #celebration-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3, 7, 18, 0.95);
+            z-index: 100;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .player-walking {
+            font-size: 50px;
+            animation: walkAnim 1.5s infinite alternate;
+        }
+
+        @keyframes walkAnim {
+            0% { transform: translateX(-50px) rotate(-10deg); }
+            100% { transform: translateX(50px) rotate(10deg); }
+        }
+
+        .player-celebrate {
+            font-size: 70px;
+            animation: celebrateAnim 1s ease infinite alternate;
+        }
+
+        @keyframes celebrateAnim {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.2) rotate(5deg); }
+        }
+
+        .card-box {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            border: 3px solid #f59e0b;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.5);
+            margin-top: 15px;
+        }
+
+        .back-btn {
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid #475569;
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 15px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            background: #1e293b;
+            color: white;
+            border: 1px solid #475569;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- أزرار البريد والإعدادات في أعلى اليمين -->
+    <div class="top-right-menu">
+        <button class="icon-btn" onclick="openMail()">📥 البريد</button>
+        <button class="icon-btn" onclick="openSettings()">⚙️ الإعدادات</button>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- 0. شاشة اختيار الفريق الأولية (كل أندية وعوالم ومنتخبات العالم) -->
+        <div id="team-select-section" style="display: block;">
+            <h1>اختر فريقك المفضل</h1>
+            <p style="color: #94a3b8; font-size: 13px;">اختر ناديك أو منتخبك العالمي لبدء المسيرة التاريخية</p>
+            
+            <label style="text-align: right; display: block; font-size: 14px;">قارة أو فئة الفريق:</label>
+            <select id="continent" onchange="updateTeams()">
+                <option value="clubs">أبرز الأندية الأوروبية والعالمية (ريال، برشلونة، سيتي، الهلال...)</option>
+                <option value="national">المنتخبات العالمية (البرازيل، الأرجنتين، فرنسا، إسبانيا...)</option>
+                <option value="all">كل فرق وعوالم العالم (أكثر من 500 فريق)</option>
+            </select>
+
+            <label style="text-align: right; display: block; font-size: 14px;">اختر الفريق بالتحديد:</label>
+            <select id="specific-team">
+                <option value="Real Madrid">ريال مدريد (إسبانيا)</option>
+                <option value="Barcelona">برشلونة (إسبانيا)</option>
+                <option value="Manchester City">مانشستر سيتي (إنجلترا)</option>
+                <option value="Al Hilal">الهلال (السعودية)</option>
+                <option value="Brazil">منتخب البرازيل</option>
+                <option value="Argentina">منتخب الأرجنتين</option>
+                <option value="France">منتخب فرنسا</option>
+            </select>
+
+            <button class="menu-btn" onclick="confirmTeam()" style="margin-top: 15px;">تأكيد ودخول اللعبة ⚽</button>
+        </div>
+
+        <!-- 1. القائمة الرئيسية (تشمل العب وفريقك في اليسار) -->
+        <div id="home-section" class="section-view">
+            <h1 id="my-team-title">نادي التحدي</h1>
+            <div class="stats">
+                <div>💰 كوينز: <span id="coins">1000</span></div>
+                <div>🪙 نقاط الدوري: <span id="league-points">120</span></div>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-bottom: 12px;">
+                <button class="menu-btn" onclick="showSection('play-menu')">🎮 العب (PES Style)</button>
+                <button class="menu-btn secondary-btn" onclick="showSection('roster-section')">👕 فريقك وغرفة الملابس</button>
+            </div>
+
+            <button class="menu-btn secondary-btn" onclick="showSection('packs-section')">🎁 المتجر وبكجات نقاط الدوري</button>
+            <button class="menu-btn secondary-btn" onclick="showSection('exchange-section')">🔄 المقايضات</button>
+        </div>
+
+        <!-- 2. قائمة "العب" الشبيهة بـ PES (تدريبات، مهارات، ملاعب، جرافيكس) -->
+        <div id="play-menu" class="section-view">
+            <h2>قائمة اللعب والتحكم</h2>
+            <button class="menu-btn" onclick="alert('جاري الدخول إلى التدريبات الحرة وتطوير المهارات...')">⚡ التدريبات والمهارات الحرة</button>
+            <button class="menu-btn secondary-btn" onclick="alert('اختر الملعب: ملعب ويمبلي، سانتياغو برنابيو، كامب نو، ماراكانا')">🏟️ اختيار الملاعب</button>
+            <button class="menu-btn secondary-btn" onclick="alert('إعدادات الجرافيكس: (60 FPS - جودة فائقة Ultra)')">⚙️ إعدادات الجرافيكس والتحكم</button>
+            <button class="menu-btn" style="background: #16a34a;" onclick="playMatchGame()">⚽ خوض مباراة الدوري الآن (+200 كوينز)</button>
+            <button class="back-btn" onclick="showSection('home-section')">العودة للرئيسية</button>
+        </div>
+
+        <!-- 3. غرفة تبديل الملابس وتشكيلة فريقك (قوة اللاعبين بين 50 و 65 بالبداية) -->
+        <div id="roster-section" class="section-view">
+            <h2>غرفة تبديل الملابس والتشكيلة</h2>
+            <p style="font-size: 13px; color: #94a3b8;">جميع لاعبي فريقك يبدؤون بمستوى ضعيف (50 - 65)، وعليك تطويرهم!</p>
+            
+            <label style="text-align: right; display: block; font-size: 13px;">اختر الكابتن:</label>
+            <select id="captain-select">
+                <option value="لاعب محلي مبتدئ">لاعب محلي مبتدئ (الطاقة: 65 - الكابتن)</option>
+                <option value="مهاجم الشارع الواعد">مهاجم الشارع الواعد (الطاقة: 63)</option>
+                <option value="صانع ألعاب الأكاديمية">صانع ألعاب الأكاديمية (الطاقة: 60)</option>
+            </select>
+
+            <div class="card-box" style="text-align: right; font-size: 14px;">
+                <b>📋 تشكيلة الفريق الحالية:</b><br>
+                - حارس المرمى: 58 🟢<br>
+                - خط الدفاع: 60 - 62 🟢<br>
+                - خط الوسط: 61 - 64 🟢<br>
+                - الهجوم: 65 (الكابتن) ⭐
+            </div>
+
+            <button class="back-btn" onclick="showSection('home-section')">العودة للرئيسية</button>
+        </div>
+
+        <!-- 4. المتجر وبكجات نقاط الدوري والمقايضات -->
+        <div id="packs-section" class="section-view">
+            <h2>متجر البكجات ونقاط الدوري</h2>
+            <div class="stats">
+                <div>🪙 نقاط الدوري: <span id="market-lp">120</span></div>
+            </div>
+            <button class="menu-btn" onclick="openPackWithCelebration()">فتح بكج أسطوري (50 نقطة دوري)</button>
+            <div id="pack-result" style="margin-top: 15px; font-size: 15px; background: #0b1120; padding: 10px; border-radius: 6px;">جرب حظك لاكتشاف الأساطير!</div>
+            <button class="back-btn" onclick="showSection('home-section')">العودة للرئيسية</button>
+        </div>
+
+        <!-- 5. المقايضات -->
+        <div id="exchange-section" class="section-view">
+            <h2>سوق المقايضات</h2>
+            <p style="font-size: 13px; color: #94a3b8;">قايض 3 لاعبين ضعفاء (أقل من 75) واحصَل على لاعب خارق!</p>
+            <button class="menu-btn secondary-btn" onclick="alert('تمت المقايضة بنجاح! احصل على بطاقة عشوائية.')">تنفيذ المقايضة 🔄</button>
+            <button class="back-btn" onclick="showSection('home-section')">العودة للرئيسية</button>
+        </div>
+
+    </div>
+
+    <!-- شاشة الاحتفال السينمائية الخاصة باللاعبين الأقوياء (75 إلى 99) -->
+    <div id="celebration-screen">
+        <h2 style="color: #f59e0b;">🔥 احتفال أسطوري خارق! 🔥</h2>
+        <div id="celebration-animation" class="player-walking">🚶‍♂️⚽</div>
+        <div id="celebration-text" style="font-size: 20px; font-weight: bold; margin-top: 20px;">اللاعب يمشي نحو الكاميرا...</div>
+        <button class="menu-btn" style="max-width: 200px; margin-top: 30px;" onclick="closeCelebration()">استلام البطاقة ✨</button>
+    </div>
+
+    <script>
+        let coins = 1000;
+        let leaguePoints = 120;
+        let selectedTeamName = "";
+
+        function updateTeams() {
+            let cat = document.getElementById("continent").value;
+            let select = document.getElementById("specific-team");
+            select.innerHTML = "";
+            
+            if(cat === "clubs") {
+                select.innerHTML = `
+                    <option value="Real Madrid">ريال مدريد (إسبانيا)</option>
+                    <option value="Barcelona">برشلونة (إسبانيا)</option>
+                    <option value="Manchester City">مانشستر سيتي (إنجلترا)</option>
+                    <option value="Bayern Munich">بايرن ميونخ (ألمانيا)</option>
+                    <option value="Al Hilal">الهلال (السعودية)</option>
+                `;
+            } else if(cat === "national") {
+                select.innerHTML = `
+                    <option value="Brazil">منتخب البرازيل</option>
+                    <option value="Argentina">منتخب الأرجنتين</option>
+                    <option value="France">منتخب فرنسا</option>
+                    <option value="Germany">منتخب ألمانيا</option>
+                `;
+            } else {
+                select.innerHTML = `
+                    <option value="World XI All Teams">كل أندية وعوالم المنتخبات (أكثر من 500 فريق)</option>
+                    <option value="Real Madrid">ريال مدريد</option>
+                    <option value="Brazil">البرازيل</option>
+                    <option value="Al Ahly">الأهلي</option>
+                `;
+            }
+        }
+
+        function confirmTeam() {
+            selectedTeamName = document.getElementById("specific-team").value;
+            document.getElementById("my-team-title").innerText = "فريق: " + selectedTeamName;
+            document.getElementById("team-select-section").style.display = "none";
+            document.getElementById("home-section").style.display = "block";
+        }
+
+        function showSection(sectionId) {
+            document.getElementById('home-section').style.display = 'none';
+            document.getElementById('play-menu').style.display = 'none';
+            document.getElementById('roster-section').style.display = 'none';
+            document.getElementById('packs-section').style.display = 'none';
+            document.getElementById('exchange-section').style.display = 'none';
+
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        function openMail() {
+            alert("📥 صندوق البريد: لديك هدية ترحيبية بقيمة 50 نقطة دوري ومكافأة تسجيل الدخول!");
+            leaguePoints += 50;
+            document.getElementById("league-points").innerText = leaguePoints;
+            document.getElementById("market-lp").innerText = leaguePoints;
+        }
+
+        function openSettings() {
+            alert("⚙️ الإعدادات: التحكم (كلاسيكي / متقدم)، التعليق الصوتي، الجرافيكس (60 إطار في الثانية).");
+        }
+
+        function playMatchGame() {
+            coins += 200;
+            document.getElementById("coins").innerText = coins;
+            alert("⚽ انتهت المباراة بفوز مثير بفضل تطور تشكيلتك! حصلت على 200 كوينز.");
+        }
+
+        // نظام فتح البكجات واحتفالات اللاعبين القويين (75 إلى 99)
+        function openPackWithCelebration() {
+            if (leaguePoints < 50) {
+                alert("❌ نقاط الدوري لا تكفي! العب مباريات الدوري لجمع المزيد.");
+                return;
+            }
+            leaguePoints -= 50;
+            document.getElementById("league-points").innerText = leaguePoints;
+            document.getElementById("market-lp").innerText = leaguePoints;
+
+            // تحديد قوة اللاعب عشوائياً (من 50 إلى 99)
+            let rating = Math.floor(Math.random() * 50) + 50; 
+            let names = ["ليونيل ميسي", "كريستيانو رونالدو", "كيلين مبابي", "فينيسيوس جونيور", "لامين يمال", "كيفين دي بروين", "لاعب ناشئ", "مدافع احتياطي", "حارس مرمى عادي"];
+            let pName = names[Math.floor(Math.random() * names.length)];
+
+            if (rating >= 75) {
+                // إظهار الاحتفال السينمائي للأقوياء (من 75 إلى 99)
+                let screen = document.getElementById("celebration-screen");
+                let animBox = document.getElementById("celebration-animation");
+                let txtBox = document.getElementById("celebration-text");
+
+                screen.style.display = "flex";
+                animBox.className = "player-walking";
+                animBox.innerHTML = "🚶‍♂️⚽";
+                txtBox.innerText = "اللاعب يمشي بهدوء ويدور... ويحتفل بقوة!";
+
+                setTimeout(() => {
+                    animBox.className = "player-celebrate";
+                    animBox.innerHTML = "🤸‍♂️🔥";
+                    txtBox.innerHTML = `مذهل! لقد حصلت على أسطورة بقوة <span style="color:#f59e0b;">${rating}</span><br><b>${pName}</b> (ينظر إلى ورائه ويركض باحتفالية تاريخية!)`;
+                }, 1600);
+
+            } else {
+                // للاعبين الضعفاء أقل من 75
+                document.getElementById("pack-result").innerHTML = `📦 حصلت على لاعب عادي: <b>${pName}</b> (الطاقة: ${rating})`;
+            }
+        }
+
+        function closeCelebration() {
+            document.getElementById("celebration-screen").style.display = "none";
+            document.getElementById("pack-result").innerHTML = `🎉 مبروك! تم إضافة اللاعب الأسطوري القوي إلى تشكيلتك بنجاح!`;
+        }
+    </script>
+</body>
+</html>
